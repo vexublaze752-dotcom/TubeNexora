@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+             (request.auth.token.email == 'admin@tubenexora.com' || 
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function isValidGeneration(data) {
+      return data.userId is string &&
+             data.topic is string && data.topic.size() > 0 && data.topic.size() < 500 &&
+             data.titles is list && data.titles.size() <= 10 &&
+             data.tags is list && data.tags.size() <= 50 &&
+             data.hashtags is list && data.hashtags.size() <= 30 &&
+             data.description is string && data.description.size() < 5000 &&
+             data.createdAt is string;
+    }
+
+    function isValidChatMessage(data) {
+      return data.userId is string &&
+             data.role in ['user', 'model'] &&
+             data.content is string && data.content.size() > 0 && data.content.size() < 2000 &&
+             data.createdAt is string;
+    }
+
+    function isValidReport(data) {
+      return data.userId is string &&
+             data.topic is string && data.topic.size() > 0 && data.topic.size() < 200 &&
+             data.description is string && data.description.size() > 0 && data.description.size() < 2000 &&
+             data.status in ['pending', 'resolved', 'dismissed'] &&
+             data.createdAt is string;
+    }
+
+    match /generations/{generationId} {
+      allow read: if isOwner(resource.data.userId) || resource.data.isShared == true || isAdmin();
+      allow create: if isOwner(request.resource.data.userId) && isValidGeneration(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+      allow update: if (isOwner(resource.data.userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isShared'])) || isAdmin();
+    }
+
+    match /chat_messages/{messageId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isOwner(request.resource.data.userId) && isValidChatMessage(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+      allow update: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidReport(request.resource.data);
+      allow delete: if isAdmin();
+      allow update: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) || isAdmin();
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Generation": {
+      "title": "SEO Generation",
+      "description": "Stored YouTube SEO generation results",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who created this" },
+        "topic": { "type": "string", "description": "The video topic or keywords" },
+        "titles": { "type": "array", "items": { "type": "string" }, "description": "Generated titles" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Generated SEO tags" },
+        "hashtags": { "type": "array", "items": { "type": "string" }, "description": "Generated hashtags" },
+        "description": { "type": "string", "description": "Generated video description" },
+        "isShared": { "type": "boolean", "description": "Whether this generation is publicly shared" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "topic", "titles", "tags", "hashtags", "description", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "A message in the help bot conversation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user" },
+        "role": { "type": "string", "enum": ["user", "model"], "description": "The sender role" },
+        "content": { "type": "string", "description": "The message text" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "role", "content", "createdAt"]
+    },
+    "Report": {
+      "title": "User Report",
+      "description": "A report submitted by a user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who reported" },
+        "topic": { "type": "string", "description": "The topic of the report" },
+        "description": { "type": "string", "description": "The detailed description of the issue" },
+        "status": { "type": "string", "enum": ["pending", "resolved", "dismissed"], "description": "The status of the report" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["userId", "topic", "description", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/generations/{generationId}": {
+      "schema": "Generation",
+      "description": "User's saved SEO generations"
+    },
+    "/chat_messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "User's chat history with the help bot"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "User submitted reports"
+    }
+  }
+}
