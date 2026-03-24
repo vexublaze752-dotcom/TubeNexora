@@ -18,10 +18,16 @@ export function LoginPage() {
       setError(null);
       await loginWithGoogle();
     } catch (err: any) {
+      if (err.code === 'auth/popup-closed-by-user') {
+        // User closed the popup, no need to log as error or show alert
+        console.log('Login cancelled by user');
+        return;
+      }
+      
       console.error('Login error:', err);
       if (err.code === 'auth/operation-not-allowed') {
         setError('Google Sign-In is not enabled. Please enable it in the Firebase Console.');
-      } else if (err.code !== 'auth/popup-closed-by-user') {
+      } else {
         setError(err.message || 'An error occurred during sign in.');
       }
     } finally {
