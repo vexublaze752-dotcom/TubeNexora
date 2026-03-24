@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Component, ErrorInfo, ReactNode } from 'react';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from './firebase';
 import { Auth } from './components/Auth';
@@ -15,7 +15,65 @@ import { cn } from './lib/utils';
 import { db, collection, addDoc } from './firebase';
 import { motion, AnimatePresence } from 'motion/react';
 
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error("ErrorBoundary caught an error", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col items-center justify-center p-8 text-center">
+          <div className="w-20 h-20 bg-red-600 rounded-3xl flex items-center justify-center mb-8 rotate-12">
+            <AlertTriangle className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-3xl font-black tracking-tighter uppercase mb-4">Something went wrong</h1>
+          <div className="bg-white/5 border border-white/10 p-6 rounded-2xl max-w-lg w-full mb-8">
+            <p className="text-red-500 font-mono text-sm break-all">
+              {this.state.error?.message || "An unexpected error occurred."}
+            </p>
+          </div>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-8 py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 transition-all active:scale-[0.98]"
+          >
+            Reload Application
+          </button>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
+  );
+}
+
+function AppContent() {
   const [user] = useAuthState(auth);
   const [activeTab, setActiveTab] = useState<'generator' | 'history' | 'thumbnail'>('generator');
   const [sharedId, setSharedId] = useState<string | null>(null);

@@ -1,7 +1,11 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { SEOResult, Tone, Optimization, ThumbnailAnalysis } from "./types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+const apiKey = process.env.GEMINI_API_KEY;
+if (!apiKey) {
+  console.warn("GEMINI_API_KEY is not defined. AI features will not work.");
+}
+const ai = new GoogleGenAI({ apiKey: apiKey || 'dummy-key' });
 
 export async function analyzeThumbnail(imageBase64: string, mimeType: string): Promise<ThumbnailAnalysis> {
   const model = "gemini-3-flash-preview";
