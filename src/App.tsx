@@ -79,6 +79,8 @@ function AppContent() {
   const [sharedId, setSharedId] = useState<string | null>(null);
   const [initialGeneratorData, setInitialGeneratorData] = useState<{ topic: string; result: SEOResult } | null>(null);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [showComingSoon, setShowComingSoon] = useState(false);
+  const [isHelpBotOpen, setIsHelpBotOpen] = useState(false);
   const [reportTopic, setReportTopic] = useState('');
   const [reportDescription, setReportDescription] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
@@ -153,9 +155,24 @@ function AppContent() {
             </div>
             <div className="flex items-center gap-6">
               <div className="hidden md:flex items-center gap-8 text-sm font-bold uppercase tracking-widest text-gray-500">
-                <a href="#" className="hover:text-white transition-colors">Docs</a>
-                <a href="#" className="hover:text-white transition-colors">Pricing</a>
-                <a href="#" className="hover:text-white transition-colors">Support</a>
+                <button 
+                  onClick={() => setShowComingSoon(true)}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Docs
+                </button>
+                <button 
+                  onClick={() => setShowComingSoon(true)}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Pricing
+                </button>
+                <button 
+                  onClick={() => setIsHelpBotOpen(true)}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Support
+                </button>
               </div>
               <div className="h-8 w-px bg-white/10 hidden md:block" />
               <Auth />
@@ -305,7 +322,7 @@ function AppContent() {
       </footer>
 
       {/* Help Bot */}
-      <HelpBot />
+      <HelpBot isOpen={isHelpBotOpen} onOpenChange={setIsHelpBotOpen} />
 
       {/* Report Modal */}
       <AnimatePresence>
@@ -373,6 +390,43 @@ function AppContent() {
                   {isSubmittingReport ? 'Submitting...' : 'Submit Report'}
                 </button>
               </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Coming Soon Modal */}
+      <AnimatePresence>
+        {showComingSoon && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowComingSoon(false)}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl overflow-hidden p-10 text-center space-y-6"
+            >
+              <div className="w-20 h-20 bg-red-100 rounded-3xl flex items-center justify-center mx-auto rotate-12">
+                <Sparkles className="w-10 h-10 text-red-600" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-2xl font-black tracking-tight uppercase">Coming Soon</h2>
+                <p className="text-gray-500 font-medium">
+                  We're working hard to bring you comprehensive documentation and flexible pricing plans. Stay tuned!
+                </p>
+              </div>
+              <button
+                onClick={() => setShowComingSoon(false)}
+                className="w-full py-4 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 transition-all active:scale-[0.98]"
+              >
+                Got it
+              </button>
             </motion.div>
           </div>
         )}

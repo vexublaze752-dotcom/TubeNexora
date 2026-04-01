@@ -6,8 +6,12 @@ import { MessageCircle, X, Send, Bot, User, Loader2 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import ReactMarkdown from 'react-markdown';
 
-export function HelpBot() {
-  const [isOpen, setIsOpen] = useState(false);
+interface HelpBotProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function HelpBot({ isOpen, onOpenChange }: HelpBotProps) {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -82,7 +86,7 @@ export function HelpBot() {
               <Bot className="w-5 h-5 text-white" />
               <span className="font-bold">TubeNexora Assistant</span>
             </div>
-            <button onClick={() => setIsOpen(false)} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
+            <button onClick={() => onOpenChange(false)} className="p-1 hover:bg-white/10 rounded-lg transition-colors">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -154,7 +158,7 @@ export function HelpBot() {
         </div>
       ) : (
         <button
-          onClick={() => setIsOpen(true)}
+          onClick={() => onOpenChange(true)}
           className="w-14 h-14 bg-red-600 text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-all active:scale-95 group relative"
         >
           <MessageCircle className="w-6 h-6" />

@@ -75,8 +75,26 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Background Accents */}
+    <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col relative overflow-hidden">
+      {/* Navigation for Login Page */}
+      <nav className="w-full z-50 border-b border-white/5">
+        <div className="max-w-[1600px] mx-auto px-6 h-20 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center">
+              <Youtube className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-lg font-black tracking-tight uppercase">TubeNexora</span>
+          </div>
+          <div className="hidden md:flex items-center gap-8 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+            <button onClick={() => setError('Documentation is coming soon!')} className="hover:text-white transition-colors">Docs</button>
+            <button onClick={() => setError('Pricing plans are coming soon!')} className="hover:text-white transition-colors">Pricing</button>
+            <button onClick={() => setError('Support is available after login.')} className="hover:text-white transition-colors">Support</button>
+          </div>
+        </div>
+      </nav>
+
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
+        {/* Background Accents */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
         <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-red-600/20 blur-[120px] rounded-full" />
         <div className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-red-900/10 blur-[120px] rounded-full" />
@@ -246,6 +264,7 @@ export function LoginPage() {
           </button>
         )}
       </motion.div>
+      </div>
     </div>
   );
 }
